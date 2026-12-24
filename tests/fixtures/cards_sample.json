@@ -1,0 +1,129 @@
+[
+  {
+    "cardCode": "ven-sp2-006",
+    "name": "Sona",
+    "subtitle": "Harmonious",
+    "fullName": "Sona, Harmonious",
+    "setCode": "ven",
+    "cardSet": "Vendetta",
+    "cardNumber": "sp2-006",
+    "rarity": "Showcase",
+    "domain": "Calm",
+    "domains": [
+      "Calm"
+    ],
+    "cardType": "Unit",
+    "cardTypeLabels": [
+      "Unit",
+      "Champion"
+    ],
+    "tags": [
+      "Sona"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "abilityOriginal": "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes.",
+    "artist": "Wild Rift Splash Team",
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2cc800fbd0011dd084426445ebb1c2831420063d-744x1039.png",
+    "sourceUrl": "https://playriftbound.com/en-us/card-gallery/#card-gallery--ven-sp2-006",
+    "scrapedAt": "2026-12-21T14:24:13.287Z",
+    "abilityCorrected": null,
+    "abilityEffective": "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes.",
+    "hasErrata": false,
+    "matchedErrataCode": null
+  },
+  {
+    "cardCode": "ven-034-166",
+    "name": "Resonating Strike",
+    "fullName": "Resonating Strike",
+    "setCode": "ven",
+    "cardSet": "Vendetta",
+    "cardNumber": "034-166",
+    "rarity": "Uncommon",
+    "domain": "Calm",
+    "domains": [
+      "Calm"
+    ],
+    "cardType": "Spell",
+    "cardTypeLabels": [
+      "Spell"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": null,
+    "abilityOriginal": "[Hidden] (Hide now for [A] to react with later for [0].)\n[Reaction] (Play on your turn or in showdowns.)\nChoose a battlefield you control and a unit you control at a different location. Move that unit to that battlefield and give it +2 [S] this turn.",
+    "artist": "Kudos Productions",
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1a625de128019d65d41dd0af4f8d189d5de530a5-744x1039.png",
+    "sourceUrl": "https://playriftbound.com/en-us/card-gallery/#card-gallery--ven-034-166",
+    "scrapedAt": "2026-12-21T14:24:42.326Z",
+    "abilityCorrected": "[Hidden] (Hide now for [A] to react with later for [0].)\n[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a battlefield you control and a unit you control at a different location. Move that unit to that battlefield and give it +2 [S] this turn.",
+    "abilityEffective": "[Hidden] (Hide now for [A] to react with later for [0].)\n[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a battlefield you control and a unit you control at a different location. Move that unit to that battlefield and give it +2 [S] this turn.",
+    "hasErrata": true,
+    "matchedErrataCode": "vendetta-resonating-strike"
+  },
+  {
+    "cardCode": "ogn-073-298",
+    "name": "Sona",
+    "subtitle": "Harmonious",
+    "fullName": "Sona, Harmonious",
+    "setCode": "ogn",
+    "cardSet": "Origins",
+    "cardNumber": "073-298",
+    "rarity": "Rare",
+    "domain": "Calm",
+    "domains": [
+      "Calm"
+    ],
+    "cardType": "Unit",
+    "cardTypeLabels": [
+      "Unit",
+      "Champion"
+    ],
+    "tags": [
+      "Sona",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "abilityOriginal": "While I'm at a battlefield, ready 4 friendly runes at the end of your turn.",
+    "artist": "League Splash Team",
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8582f6430821fb912fcb3619c5ce9405f254cb2f-744x1039.png",
+    "sourceUrl": "https://playriftbound.com/en-us/card-gallery/#card-gallery--ogn-073-298",
+    "scrapedAt": "2026-12-21T14:34:00.060Z",
+    "abilityCorrected": "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes.",
+    "abilityEffective": "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes.",
+    "hasErrata": true,
+    "matchedErrataCode": "origins-sona-harmonious"
+  },
+  {
+    "cardCode": "rad-001-167",
+    "name": "Amateur Demolitionist",
+    "fullName": "Amateur Demolitionist",
+    "setCode": "rad",
+    "cardSet": "Radiance",
+    "cardNumber": "001-167",
+    "rarity": "Common",
+    "domain": "Fury",
+    "domains": [
+      "Fury"
+    ],
+    "cardType": "Unit",
+    "cardTypeLabels": [
+      "Unit"
+    ],
+    "energy": 2,
+    "power": null,
+    "might": 1,
+    "abilityOriginal": "When you play me, play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+    "artist": "Kudos Productions",
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3dca5e04ff8dff983993f87d5a82a7fd56d7bc9c-744x1039.png",
+    "sourceUrl": "https://playriftbound.com/en-us/card-gallery/#card-gallery--rad-001-167",
+    "scrapedAt": "2026-12-21T14:21:46.305Z",
+    "abilityCorrected": null,
+    "abilityEffective": "When you play me, play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+    "hasErrata": false,
+    "matchedErrataCode": null
+  }
+]
