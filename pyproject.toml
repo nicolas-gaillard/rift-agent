@@ -17,6 +17,9 @@ rift = "rift_agent.cli:main"
 [dependency-groups]
 dev = ["pytest>=8"]
 
+[tool.ruff]
+line-length = 100
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

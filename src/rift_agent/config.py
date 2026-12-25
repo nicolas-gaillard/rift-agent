@@ -5,31 +5,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
-RULES_DIR = DATA_DIR / "rules"
-CARDS_DIR = DATA_DIR / "cards"
-DB_PATH = DATA_DIR / "riftbound.duckdb"
-LOG_PATH = ROOT / "logs" / "runs.jsonl"
-GOLDEN_PATH = ROOT / "evals" / "golden.jsonl"
+RULES_DIR, CARDS_DIR = DATA_DIR / "rules", DATA_DIR / "cards"
+DB_PATH, LOG_PATH, GOLDEN_PATH = (
+    DATA_DIR / "riftbound.duckdb",
+    ROOT / "logs" / "runs.jsonl",
+    ROOT / "evals" / "golden.jsonl",
+)
 
 GO_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 
 
-def _dotenv() -> dict[str, str]:
-    try:
-        lines = (ROOT / ".env").read_text().splitlines()
-    except OSError:
-        return {}
-    pairs = [
-        line.split("=", 1)
-        for line in lines
-        if "=" in line and not line.strip().startswith("#")
-    ]
-    return {key.strip(): value.strip().strip("\"'") for key, value in pairs}
-
-
 def get_api_key() -> str:
-    key = os.environ.get("OPENCODE_GO_API_KEY") or _dotenv().get("OPENCODE_GO_API_KEY")
+    key = os.environ.get("OPENCODE_GO_API_KEY")
+    if not key:
+        try:
+            lines = (ROOT / ".env").read_text().splitlines()
+        except OSError:
+            lines = []
+        for line in lines:
+            if line.strip().startswith("OPENCODE_GO_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip("\"'")
     if not key:
         raise RuntimeError("Set OPENCODE_GO_API_KEY in the environment or .env")
     return key

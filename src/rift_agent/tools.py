@@ -4,22 +4,21 @@ from typing import Any, Literal
 
 import duckdb
 
-_CARD_SEARCH_COLS = (
-    "cardCode AS card_code, fullName AS name, cardSet AS card_set, domains, "
-    "cardType AS card_type, energy, power, might, "
-    "abilityEffective AS ability, hasErrata AS has_errata"
+type Con = duckdb.DuckDBPyConnection
+type Row = dict[str, Any]
+type Lang = Literal["en", "fr"]
+
+_CARD_FIELDS = (
+    "cardCode AS card_code, fullName AS name, cardSet AS card_set, domains, cardType AS card_type, "
+    "energy, power, might, abilityEffective AS ability, hasErrata AS has_errata"
+)
+_EXTRA_FIELDS = (
+    "rarity, cardTypeLabels AS card_type_labels, tags, abilityOriginal AS ability_original, "
+    "abilityCorrected AS ability_corrected, artist, imageUrl AS image_url, sourceUrl AS source_url"
 )
 
-_CARD_FULL_COLS = (
-    "cardCode AS card_code, fullName AS name, cardSet AS card_set, rarity, domains, "
-    "cardType AS card_type, cardTypeLabels AS card_type_labels, tags, energy, power, might, "
-    "abilityEffective AS ability, hasErrata AS has_errata, "
-    "abilityOriginal AS ability_original, abilityCorrected AS ability_corrected, "
-    "artist, imageUrl AS image_url, sourceUrl AS source_url"
-)
 
-
-def _query(con: duckdb.DuckDBPyConnection, sql: str, params=()) -> list[dict[str, Any]]:
+def _query(con: Con, sql: str, params=()) -> list[Row]:
     """One cursor per call: the agent runs tool calls in parallel threads."""
     cur = con.cursor()
     try:
@@ -30,13 +29,8 @@ def _query(con: duckdb.DuckDBPyConnection, sql: str, params=()) -> list[dict[str
         cur.close()
 
 
-def search_rules(
-    con: duckdb.DuckDBPyConnection,
-    query: str,
-    lang: Literal["en", "fr"] = "en",
-    limit: int = 5,
-) -> list[dict[str, Any]]:
-    """BM25 full-text search over the official Core Rules. Returns matching rule sections."""
+def search_rules(con: Con, query: str, lang: Lang = "en", limit: int = 5) -> list[Row]:
+    """BM25 full-text search over the official Core Rules."""
     return _query(
         con,
         """
@@ -44,64 +38,42 @@ def search_rules(
             SELECT *, fts_main_rules.match_bm25(doc_id, ?) AS score
             FROM rules WHERE lang = ?
         )
-        WHERE score IS NOT NULL
-        ORDER BY score DESC
-        LIMIT ?
+        WHERE score IS NOT NULL ORDER BY score DESC LIMIT ?
         """,
         [query, lang, max(1, min(limit, 10))],
     )
 
 
-def get_rule(con: duckdb.DuckDBPyConnection, rule_id: str) -> dict[str, Any] | None:
+def get_rule(con: Con, rule_id: str) -> Row | None:
     """Exact rule lookup by number, returning the official EN and FR wording."""
-    rows = _query(
-        con, "SELECT lang, text FROM rules WHERE rule_id = ?", [rule_id.strip()]
-    )
-    if not rows:
-        return None
-    return {"rule_id": rule_id.strip(), **{row["lang"]: row["text"] for row in rows}}
+    rows = _query(con, "SELECT lang, text FROM rules WHERE rule_id = ?", [rule_id.strip()])
+    return {"rule_id": rule_id.strip(), **{r["lang"]: r["text"] for r in rows}} if rows else None
 
 
 def search_cards(
-    con: duckdb.DuckDBPyConnection,
+    con: Con,
     name: str | None = None,
     domain: str | None = None,
     card_type: str | None = None,
     max_energy: int | None = None,
     text: str | None = None,
     limit: int = 10,
-) -> list[dict[str, Any]]:
+) -> list[Row]:
     """Filter cards with SQL. All filters are optional and combined with AND."""
-    where: list[str] = []
-    params: list[Any] = []
-    if name:
-        where.append("lower(fullName) LIKE '%' || lower(?) || '%'")
-        params.append(name)
-    if domain:
-        where.append(
-            "list_contains(list_transform(domains, lambda x: lower(x)), lower(?))"
-        )
-        params.append(domain)
-    if card_type:
-        where.append("lower(cardType) = lower(?)")
-        params.append(card_type)
-    if max_energy is not None:
-        where.append("energy <= ?")
-        params.append(max_energy)
-    if text:
-        where.append(
-            "lower(coalesce(abilityEffective, '')) LIKE '%' || lower(?) || '%'"
-        )
-        params.append(text)
-    sql = f"SELECT {_CARD_SEARCH_COLS} FROM cards"
-    if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY fullName, energy NULLS LAST, cardCode LIMIT ?"
-    params.append(max(1, min(limit, 25)))
-    return _query(con, sql, params)
+    filters = [
+        (name, "lower(fullName) LIKE '%' || lower(?) || '%'"),
+        (domain, "list_contains(list_transform(domains, lambda x: lower(x)), lower(?))"),
+        (card_type, "lower(cardType) = lower(?)"),
+        (max_energy, "energy <= ?"),
+        (text, "lower(coalesce(abilityEffective, '')) LIKE '%' || lower(?) || '%'"),
+    ]
+    active = [(value, sql) for value, sql in filters if value is not None]
+    where = " WHERE " + " AND ".join(sql for _, sql in active) if active else ""
+    sql = f"SELECT {_CARD_FIELDS} FROM cards{where} ORDER BY fullName, energy NULLS LAST, cardCode LIMIT ?"
+    return _query(con, sql, [v for v, _ in active] + [max(1, min(limit, 25))])
 
 
-def get_card(con: duckdb.DuckDBPyConnection, name_or_code: str) -> list[dict[str, Any]]:
+def get_card(con: Con, name_or_code: str) -> list[Row]:
     """Look up cards by card code, exact name ('Sona, Harmonious') or partial name."""
     q = name_or_code.strip()
     if not q:
@@ -109,15 +81,11 @@ def get_card(con: duckdb.DuckDBPyConnection, name_or_code: str) -> list[dict[str
     cards = _query(
         con,
         f"""
-        SELECT {_CARD_FULL_COLS} FROM cards
-        WHERE lower(cardCode) = lower(?)
-           OR lower(fullName) = lower(?)
-           OR lower(name) = lower(?)
-           OR lower(fullName) LIKE '%' || lower(?) || '%'
-        ORDER BY (lower(cardCode) = lower(?)) DESC,
-                 (lower(fullName) = lower(?)) DESC,
-                 (lower(name) = lower(?)) DESC,
-                 fullName
+        SELECT {_CARD_FIELDS}, {_EXTRA_FIELDS} FROM cards
+        WHERE lower(cardCode) = lower(?) OR lower(fullName) = lower(?)
+           OR lower(name) = lower(?) OR lower(fullName) LIKE '%' || lower(?) || '%'
+        ORDER BY lower(cardCode) = lower(?) DESC, lower(fullName) = lower(?) DESC,
+                 lower(name) = lower(?) DESC, fullName
         LIMIT 10
         """,
         [q] * 7,

@@ -1,4 +1,4 @@
-"""Command line entry point: `rift setup`, `rift ask`, `rift chat`."""
+"""CLI entry point: `rift setup`, `ask`, `chat`, `mcp`, `eval`."""
 
 import argparse
 import json
@@ -30,25 +30,19 @@ def _ask(agent, question: str, verbose: bool, history=None):
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        prog="rift", description="Riftbound rules & cards assistant"
-    )
+    parser = argparse.ArgumentParser(prog="rift", description="Riftbound rules & cards assistant")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("setup", help="Download cards and ingest both rules PDFs")
-    sub.add_parser(
-        "sync-cards", help="Refresh the card database from the latest release"
-    )
+    sub.add_parser("setup", help="Download cards and ingest rules PDFs")
+    sub.add_parser("sync-cards", help="Refresh cards from latest release")
     ask = sub.add_parser("ask", help="Ask one question")
     ask.add_argument("question", nargs="+")
     ask.add_argument("-v", "--verbose", action="store_true", help="Print tool calls")
-    chat = sub.add_parser("chat", help="Interactive chat (keeps conversation history)")
+    chat = sub.add_parser("chat", help="Interactive chat")
     chat.add_argument("-v", "--verbose", action="store_true")
     sub.add_parser("mcp", help="Run the MCP server over stdio")
     ev = sub.add_parser("eval", help="Run the golden evaluation set")
-    ev.add_argument("-k", dest="pattern", help="Only run cases whose id contains this")
-    ev.add_argument(
-        "--judge", action="store_true", help="Also grade answers with LLM-as-judge"
-    )
+    ev.add_argument("-k", dest="pattern", help="Only ids containing this")
+    ev.add_argument("--judge", action="store_true", help="Grade with LLM judge")
     args = parser.parse_args(argv)
 
     if args.cmd in ("setup", "sync-cards"):
@@ -57,7 +51,6 @@ def main(argv: list[str] | None = None) -> None:
             print("Rules:", ingest_rules(con))
         print("Cards:", sync_cards(con))
         return
-
     if not DB_PATH.exists():
         sys.exit("No database yet. Run `uv run rift setup` first.")
     if args.cmd == "mcp":
@@ -68,22 +61,20 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "eval":
         from .evals import run_evals
 
-        sys.exit(run_evals(judge_answers=args.judge, pattern=args.pattern))
+        sys.exit(run_evals(args.judge, args.pattern))
     agent = build_agent(connect(read_only=True))
     if args.cmd == "ask":
         _ask(agent, " ".join(args.question), args.verbose)
         return
-
-    history = None
     print("Riftbound assistant. Ctrl-C or 'exit' to quit.")
+    history = None
     while True:
         try:
             question = input("\n> ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
-        if not question:
-            continue
         if question in {"exit", "quit", "/exit", "/quit"}:
             break
-        history = _ask(agent, question, args.verbose, history).all_messages()
+        if question:
+            history = _ask(agent, question, args.verbose, history).all_messages()
